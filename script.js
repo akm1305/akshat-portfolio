@@ -1182,6 +1182,212 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
   /* ==========================================================================
+     CERTIFICATE VIEWER MODAL
+     To display a real certificate, place your image (.png, .jpg, .jpeg, .webp)
+     inside ./assets/certificates/ and set its path in the `file` field below.
+     Optionally add a verification link in `verifyUrl`.
+     ========================================================================== */
+  const certData = {
+    "Fundamentals of Management": {
+      title: "Fundamentals of Management",
+      org: "University of California, Irvine",
+      date: "Issued: 2023",
+      icon: "ri-award-line",
+      file: "./assets/certificates/fundamentals-of-management.png",
+      verifyUrl: ""
+    },
+    "English Proficiency: In Person, Online & On the Phone": {
+      title: "English Proficiency: In Person, Online & On the Phone",
+      org: "Georgia Institute of Technology",
+      date: "Issued: 2023",
+      icon: "ri-mic-line",
+      file: "./assets/certificates/english-proficiency.png",
+      verifyUrl: ""
+    },
+    "Professional Emails": {
+      title: "Professional Emails",
+      org: "Georgia Institute of Technology",
+      date: "Issued: 2023",
+      icon: "ri-mail-send-line",
+      file: "./assets/certificates/professional-emails.png",
+      verifyUrl: ""
+    },
+    "Promotional Video Creation using Canva": {
+      title: "Promotional Video Creation using Canva",
+      org: "Google / Coursera",
+      date: "Issued: 2024",
+      icon: "ri-palette-line",
+      file: "./assets/certificates/promotional-video-creation-canva.png",
+      verifyUrl: ""
+    },
+    "Basics of Cisco Networking": {
+      title: "Basics of Cisco Networking",
+      org: "LearnQuest",
+      date: "Issued: 2024",
+      icon: "ri-global-line",
+      file: "./assets/certificates/cisco-networking.png",
+      verifyUrl: ""
+    },
+    "Fundamentals of Graphic Design": {
+      title: "Fundamentals of Graphic Design",
+      org: "California Institute of the Arts",
+      date: "Issued: 2024",
+      icon: "ri-vector-line",
+      file: "./assets/certificates/graphic-design.png",
+      verifyUrl: ""
+    },
+    "Communication in the 21st Century Workplace": {
+      title: "Communication in the 21st Century Workplace",
+      org: "University of California, Irvine",
+      date: "Issued: 2024",
+      icon: "ri-chat-3-line",
+      file: "./assets/certificates/communication-21st-century-workplace.png",
+      verifyUrl: ""
+    },
+    "High-Fidelity Designs and Prototypes in Figma": {
+      title: "High-Fidelity Designs and Prototypes in Figma",
+      org: "Google",
+      date: "Issued: 2024",
+      icon: "ri-artboard-line",
+      file: "./assets/certificates/high-fidelity-designs-figma.png",
+      verifyUrl: ""
+    },
+    "Software Project Management": {
+      title: "Software Project Management",
+      org: "NPTEL",
+      date: "Issued: 2025",
+      icon: "ri-folders-line",
+      file: "", // Upload ./assets/certificates/software-project-management.png when available
+      verifyUrl: ""
+    },
+    "Human Computer Interaction": {
+      title: "Human Computer Interaction",
+      org: "NPTEL",
+      date: "Issued: 2026",
+      icon: "ri-user-settings-line",
+      file: "./assets/certificates/human-computer-interaction.png",
+      verifyUrl: ""
+    },
+    "Computer Application in Business": {
+      title: "Computer Application in Business",
+      org: "Swayam",
+      date: "Issued: 2026",
+      icon: "ri-computer-line",
+      file: "./assets/certificates/computer-application-in-business.png",
+      verifyUrl: ""
+    }
+  };
+
+  function buildCertificatePlaceholderHtml(cert) {
+    return `
+      <div class="cert-placeholder-box">
+        <div class="cert-placeholder-icon">
+          <i class="${escapeHtml(cert.icon)}"></i>
+        </div>
+        <h4 class="cert-placeholder-title">${escapeHtml(cert.title)}</h4>
+        <p class="cert-placeholder-text">
+          Issued by <strong>${escapeHtml(cert.org)}</strong> (${escapeHtml(cert.date.replace('Issued: ', ''))}).
+          The certificate preview will be available here once uploaded.
+        </p>
+      </div>
+    `;
+  }
+
+  function buildCertificateModalHtml(cert) {
+    const safeTitle = escapeHtml(cert.title);
+    const safeOrg = escapeHtml(cert.org);
+    const safeDate = escapeHtml(cert.date);
+    const safeIcon = escapeHtml(cert.icon);
+    const filePath = (cert.file || '').trim();
+    const verifyUrl = (cert.verifyUrl || '').trim();
+    const isPdf = /\.pdf(\?.*)?$/i.test(filePath);
+
+    let previewHtml = '';
+    if (!filePath) {
+      previewHtml = buildCertificatePlaceholderHtml(cert);
+    } else if (isPdf) {
+      previewHtml = `
+        <iframe
+          src="${escapeHtml(filePath)}"
+          class="cert-preview-pdf"
+          title="${safeTitle} Certificate PDF">
+        </iframe>
+      `;
+    } else {
+      previewHtml = `
+        <img
+          src="${escapeHtml(filePath)}"
+          alt="${safeTitle} Certificate"
+          class="cert-preview-img"
+          id="cert-preview-image">
+      `;
+    }
+
+    const actionButtons = [];
+    if (verifyUrl) {
+      actionButtons.push(`
+        <a href="${escapeHtml(verifyUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">
+          <i class="ri-shield-check-line"></i> Verify Credential
+        </a>
+      `);
+    }
+    if (filePath) {
+      actionButtons.push(`
+        <a href="${escapeHtml(filePath)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">
+          <i class="ri-external-link-line"></i> Open Full Size
+        </a>
+        <a href="${escapeHtml(filePath)}" download class="btn btn-primary btn-sm">
+          <i class="ri-download-2-line"></i> Download
+        </a>
+      `);
+    }
+
+    return `
+      <div class="cert-modal-header">
+        <div class="cert-modal-icon">
+          <i class="${safeIcon}"></i>
+        </div>
+        <div>
+          <h3 class="modal-title" style="margin-bottom:0.25rem;">${safeTitle}</h3>
+          <div class="cert-modal-meta">
+            <span><i class="ri-building-line"></i> ${safeOrg}</span>
+            <span><i class="ri-calendar-check-line"></i> ${safeDate}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="cert-preview-frame" id="cert-preview-frame">
+        ${previewHtml}
+      </div>
+
+      ${actionButtons.length ? `<div class="cert-modal-actions">${actionButtons.join('')}</div>` : ''}
+    `;
+  }
+
+  const certViewBtns = document.querySelectorAll('.cert-view-btn');
+  certViewBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const certKey = btn.getAttribute('data-cert');
+      const cert = certData[certKey];
+      if (!cert) return;
+
+      openModal(buildCertificateModalHtml(cert));
+
+      // Fallback cleanly if a configured image fails to load
+      const previewImg = document.getElementById('cert-preview-image');
+      if (previewImg) {
+        previewImg.addEventListener('error', () => {
+          const frame = document.getElementById('cert-preview-frame');
+          if (frame) {
+            frame.innerHTML = buildCertificatePlaceholderHtml(cert);
+          }
+        }, { once: true });
+      }
+    });
+  });
+
+
+  /* ==========================================================================
      RESUME DOWNLOAD CONFETTI CELEBRATION
      ========================================================================== */
   const resumeBtns = [document.getElementById('nav-resume-btn'), document.getElementById('hero-resume-btn'), document.querySelector('.mobile-resume-btn')];
@@ -1202,68 +1408,125 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
   /* ==========================================================================
-     CONTACT FORM HANDLING & SUCCESS MODAL
+     CONTACT FORM HANDLING (WEB3FORMS) & SUCCESS MODAL
      ========================================================================== */
   const contactForm = document.getElementById('contact-form');
+  const WEB3FORMS_ACCESS_KEY = '6c74d53f-00c1-4db6-806d-2308270630cc';
 
   if (contactForm) {
-    contactForm.addEventListener('submit', (e) => {
+    contactForm.addEventListener('submit', async (e) => {
       e.preventDefault(); // Stop page reload
 
       const nameVal = document.getElementById('form-name').value.trim();
       const emailVal = document.getElementById('form-email').value.trim();
       const subjectVal = document.getElementById('form-subject').value.trim();
       const messageVal = document.getElementById('form-message').value.trim();
+      const botcheckInput = document.getElementById('form-botcheck');
+      const submitBtn = contactForm.querySelector('.submit-form-btn');
 
       if (!nameVal || !emailVal || !subjectVal || !messageVal) {
         alert("Please fill out all contact fields.");
         return;
       }
 
-      // Simulated success layout
-      const successHtml = `
-        <div style="text-align: center; padding: 1rem 0;">
-          <div style="width: 72px; height: 72px; border-radius: 50%; background: rgba(34, 197, 94, 0.1); color: #22c55e; display: flex; align-items: center; justify-content: center; font-size: 3rem; margin: 0 auto 1.5rem auto; box-shadow: 0 0 20px rgba(34,197,94,0.2);">
-            <i class="ri-checkbox-circle-line"></i>
-          </div>
-          <h3 class="modal-title" style="margin-bottom:0.5rem;">Message Sent Successfully!</h3>
-          <p class="modal-desc" style="margin-bottom: 2rem;">Thank you, <strong>${escapeHtml(nameVal)}</strong>. Your inquiry has been received. Akshat will get back to you at <strong>${escapeHtml(emailVal)}</strong> shortly.</p>
-          <div style="display:flex; justify-content:center;">
-            <button class="btn btn-primary btn-sm" onclick="document.getElementById('custom-modal').classList.remove('open'); document.body.style.overflow='auto';">Close Panel</button>
-          </div>
-        </div>
-      `;
+      if (botcheckInput && botcheckInput.checked) {
+        return; // Ignore spam bot submissions
+      }
 
-      // Trigger Confetti!
-      const end = Date.now() + (2 * 1000); // 2 seconds burst
-      const colors = ['#38bdf8', '#a855f7'];
+      const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = 'Sending... <i class="ri-loader-4-line"></i>';
+      }
 
-      (function frame() {
-        confetti({
-          particleCount: 2,
-          angle: 60,
-          spread: 55,
-          origin: { x: 0 },
-          colors: colors
-        });
-        confetti({
-          particleCount: 2,
-          angle: 120,
-          spread: 55,
-          origin: { x: 1 },
-          colors: colors
+      try {
+        const response = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({
+            access_key: WEB3FORMS_ACCESS_KEY,
+            from_name: 'Portfolio Contact Form',
+            name: nameVal,
+            email: emailVal,
+            subject: subjectVal,
+            message: messageVal,
+            botcheck: false
+          })
         });
 
-        if (Date.now() < end) {
-          requestAnimationFrame(frame);
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(result.message || 'Submission failed');
         }
-      }());
 
-      // Open Success Modal
-      openModal(successHtml);
+        // Success modal
+        const successHtml = `
+          <div style="text-align: center; padding: 1rem 0;">
+            <div style="width: 72px; height: 72px; border-radius: 50%; background: rgba(34, 197, 94, 0.1); color: #22c55e; display: flex; align-items: center; justify-content: center; font-size: 3rem; margin: 0 auto 1.5rem auto; box-shadow: 0 0 20px rgba(34,197,94,0.2);">
+              <i class="ri-checkbox-circle-line"></i>
+            </div>
+            <h3 class="modal-title" style="margin-bottom:0.5rem;">Message Sent Successfully!</h3>
+            <p class="modal-desc" style="margin-bottom: 2rem;">Thank you, <strong>${escapeHtml(nameVal)}</strong>. Your inquiry has been sent to Akshat. He will get back to you at <strong>${escapeHtml(emailVal)}</strong> shortly.</p>
+            <div style="display:flex; justify-content:center;">
+              <button class="btn btn-primary btn-sm" onclick="document.getElementById('custom-modal').classList.remove('open'); document.body.style.overflow='auto';">Close Panel</button>
+            </div>
+          </div>
+        `;
 
-      // Reset Form fields
-      contactForm.reset();
+        // Trigger Confetti!
+        const end = Date.now() + (2 * 1000); // 2 seconds burst
+        const colors = ['#38bdf8', '#a855f7'];
+
+        (function frame() {
+          confetti({
+            particleCount: 2,
+            angle: 60,
+            spread: 55,
+            origin: { x: 0 },
+            colors: colors
+          });
+          confetti({
+            particleCount: 2,
+            angle: 120,
+            spread: 55,
+            origin: { x: 1 },
+            colors: colors
+          });
+
+          if (Date.now() < end) {
+            requestAnimationFrame(frame);
+          }
+        }());
+
+        openModal(successHtml);
+        contactForm.reset();
+      } catch (err) {
+        const errorHtml = `
+          <div style="text-align: center; padding: 1rem 0;">
+            <div style="width: 72px; height: 72px; border-radius: 50%; background: rgba(239, 68, 68, 0.12); color: #ef4444; display: flex; align-items: center; justify-content: center; font-size: 3rem; margin: 0 auto 1.5rem auto; box-shadow: 0 0 20px rgba(239,68,68,0.2);">
+              <i class="ri-error-warning-line"></i>
+            </div>
+            <h3 class="modal-title" style="margin-bottom:0.5rem;">Could Not Send Message</h3>
+            <p class="modal-desc" style="margin-bottom: 1.5rem;">
+              ${escapeHtml(err.message || 'Something went wrong while sending your message.')}<br>
+              Please try again or email directly at <a href="mailto:akshatmanhar861@gmail.com" style="color:var(--color-primary); font-weight:600;">akshatmanhar861@gmail.com</a>.
+            </p>
+            <div style="display:flex; justify-content:center;">
+              <button class="btn btn-outline btn-sm" onclick="document.getElementById('custom-modal').classList.remove('open'); document.body.style.overflow='auto';">Close</button>
+            </div>
+          </div>
+        `;
+        openModal(errorHtml);
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalBtnHtml;
+        }
+      }
     });
   }
 
